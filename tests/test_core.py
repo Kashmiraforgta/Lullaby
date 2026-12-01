@@ -225,9 +225,44 @@ class TestTools(Base):
 class TestAgentAndLLM(Base):
     def setUp(self):
         super().setUp()
+        failures.record_deploy(self.settings, "a1b2c3d", "Add coupon integration", "dev-alice")
         self.store.ingest_alert(ALERT)
         self.incident = self.store.claim_next()
         self.ctx = ToolContext(self.settings, self.store)
+
+    def test_rollback_without_a_recent_deploy_is_rejected_then_repaired(self):
+        self.settings.deploys_file.unlink()
+        failures.set_mode(self.settings, "db_pool_exhausted")
+        generate_direct(self.settings, 6)  # failing requests, so a restart is a valid suggestion
+        llm = self.llm([text_reply(final_json("rollback_deploy")), text_reply(final_json("restart_service"))])
+        diag = investigate(self.incident, self.ctx, llm)
+        self.assertEqual(diag["recommended_action"]["name"], "restart_service")
+        self.assertIn("answer_rejected", [e["kind"] for e in self.store.events(self.incident["id"])])
+
+    def test_persistent_unjustified_rollback_escalates_to_a_human(self):
+        self.settings.deploys_file.unlink()
+        diag = investigate(self.incident, self.ctx, self.llm([text_reply(final_json("rollback_deploy"))] * 3))
+        self.assertEqual(diag["recommended_action"]["name"], "none")
+        self.assertIn("no deploy or config change", diag["recommended_action"]["reason"])
+
+    def test_our_own_earlier_action_does_not_justify_a_rollback(self):
+        failures.record_deploy(self.settings, "restart", "Service restart by oncall-ai", "oncall-ai")
+        self.settings.deploys_file.write_text(json.dumps(
+            [d for d in json.loads(self.settings.deploys_file.read_text()) if d["author"] == "oncall-ai"]))
+        diag = investigate(self.incident, self.ctx, self.llm([text_reply(final_json("rollback_deploy"))] * 3))
+        self.assertEqual(diag["recommended_action"]["name"], "none")
+
+    def test_restart_is_blocked_when_no_requests_are_failing(self):
+        generate_direct(self.settings, 6)  # healthy traffic: nothing is failing
+        diag = investigate(self.incident, self.ctx, self.llm([text_reply(final_json("restart_service"))] * 3))
+        self.assertEqual(diag["recommended_action"]["name"], "none")
+        self.assertIn("no failing requests", diag["recommended_action"]["reason"])
+
+    def test_restart_is_allowed_when_requests_are_failing(self):
+        failures.set_mode(self.settings, "db_pool_exhausted")
+        generate_direct(self.settings, 6)
+        diag = investigate(self.incident, self.ctx, self.llm([text_reply(final_json("restart_service"))]))
+        self.assertEqual(diag["recommended_action"]["name"], "restart_service")
 
     def test_parse_diagnosis_validation(self):
         self.assertEqual(parse_diagnosis("```json\n" + final_json() + "\n```")["confidence"], 0.9)

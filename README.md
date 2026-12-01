@@ -57,6 +57,22 @@ Faults: `bad_deploy`, `missing_env`, `db_pool_exhausted`, `downstream_timeout`, 
 (`python -m demo_app.inject list`). `slow_query` has no safe automatic action yet, so it escalates to a human:
 that is the target for the PR-based fix milestone.
 
+## Evaluation (the numbers for your slides)
+
+Runs every fault in-process (no servers needed, only Ollama or a Gemini key), lets the agent diagnose, auto-approves,
+executes, and checks real recovery. Results land in `evals/results/` as `.md` (for slides) and `.json` (full timelines).
+
+```
+python -m evals.run_eval --runs 1                                   # quick smoke run, all 5 faults
+python -m evals.run_eval --runs 3                                   # the real run: 15 incidents
+python -m evals.run_eval --runs 3 --model gemini/gemini-2.5-flash   # same faults, other model, to compare
+python -m evals.run_eval --scenarios bad_deploy --runs 1            # one fault only
+```
+
+Stop the demo servers first so the worker tab doesn't compete for the model. Keep `LLM_FALLBACK_MODEL` empty
+while evaluating, so a fallback model does not hide the primary model's failures.
+The manual-response baseline (default 25 min) is an assumption: change it with `--baseline-minutes` and say so on the slide.
+
 ## Known limits (honest list)
 
 - The executors only act on the demo app. Real targets need real executors (kubectl, docker, GitHub revert PR).

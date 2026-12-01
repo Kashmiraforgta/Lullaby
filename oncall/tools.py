@@ -142,7 +142,8 @@ TOOL_SPECS = [
     _spec(
         "search_logs",
         "Search recent service logs. Identical lines are grouped with a count. Use query for a substring "
-        "(e.g. an error name) and level (ERROR, WARNING, INFO) to filter.",
+        "(e.g. an error name). Omit level to search all levels at once; slow queries and other performance "
+        "problems are logged at WARNING, not ERROR.",
         {
             "query": {"type": "string", "description": "case-insensitive substring to match"},
             "level": {"type": "string", "description": "ERROR, WARNING or INFO"},

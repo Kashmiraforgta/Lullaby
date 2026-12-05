@@ -81,6 +81,11 @@ def run_demo(mode: str, auto_approve: bool = True) -> None:
 
     # -- step 5: run investigation agent ------------------------------------
     _hr("STEP 5 - Agent investigates")
+    # Suppress LiteLLM's noisy info banners
+    import logging
+    logging.getLogger("LiteLLM").setLevel(logging.ERROR)
+    logging.getLogger("litellm").setLevel(logging.ERROR)
+
     llm = LLMClient(settings.llm_model, settings.llm_fallback_model)
     start = time.time()
     worker.run_once(store, settings, llm)
@@ -88,6 +93,17 @@ def run_demo(mode: str, auto_approve: bool = True) -> None:
 
     inc = store.get_incident(iid)
     diag = inc.get("diagnosis") or {}
+
+    # If the worker caught an exception, the incident stays 'open' — show the error
+    if inc["status"] == "open" and not diag:
+        events = store.events(iid)
+        for ev in reversed(events):
+            if ev["kind"] == "investigation_failed":
+                print(f"  [ERROR] Agent crashed: {ev['data'].get('error', '?')}")
+                print(f"  Check that Ollama is running:  ollama serve")
+                return
+        print("  [ERROR] No diagnosis produced. Check that Ollama is running: ollama serve")
+        return
     print(f"  [OK] diagnosis in {elapsed}s")
     print(f"  Root cause  : {diag.get('root_cause', '(no diagnosis)')}")
     print(f"  Confidence  : {diag.get('confidence', 0):.0%}")

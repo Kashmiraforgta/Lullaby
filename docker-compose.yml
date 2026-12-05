@@ -1,0 +1,73 @@
+version: "3.9"
+
+# ── shared environment ──────────────────────────────────────────────────────
+# Put secrets in a .env file (see .env.example). Docker Compose reads it
+# automatically.  NEVER commit a .env with real keys.
+# ────────────────────────────────────────────────────────────────────────────
+
+x-common: &common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  volumes:
+    - ./data:/app/data          # shared log, DB, and state files
+    - ./.env:/app/.env:ro       # the .env file is read-only inside containers
+  environment:
+    - ONCALL_DATA_DIR=/app/data
+    - ONCALL_WEBHOOK_URL=http://oncall-server:8000/webhook/alert
+  restart: unless-stopped
+
+services:
+  # ── 1. demo checkout service ──────────────────────────────────────────────
+  demo-app:
+    <<: *common
+    command: uvicorn demo_app.app:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ── 2. oncall webhook + API ───────────────────────────────────────────────
+  oncall-server:
+    <<: *common
+    command: uvicorn oncall.server:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ── 3. queue worker ───────────────────────────────────────────────────────
+  worker:
+    <<: *common
+    command: python -m oncall.worker
+    depends_on:
+      oncall-server:
+        condition: service_healthy
+
+  # ── 4. watchdog ───────────────────────────────────────────────────────────
+  watchdog:
+    <<: *common
+    command: python -m oncall.watchdog
+    depends_on:
+      oncall-server:
+        condition: service_healthy
+      demo-app:
+        condition: service_healthy
+
+  # ── 5. dashboard ──────────────────────────────────────────────────────────
+  dashboard:
+    <<: *common
+    command: >
+      sh -c "pip install streamlit pandas --quiet &&
+             streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+               --server.headless true"
+    ports:
+      - "8501:8501"
+    depends_on:
+      - oncall-server

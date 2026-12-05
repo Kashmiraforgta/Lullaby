@@ -213,6 +213,14 @@ class TestTools(Base):
         self.assertIn("error_rate=1.0", execute_tool(self.ctx, "query_metrics", {}))
         self.assertIn("a1b2c3d", execute_tool(self.ctx, "get_recent_deploys", {}))
 
+    def test_filtered_search_shows_what_the_filter_hid(self):
+        failures.inject(self.settings, "bad_deploy")
+        generate_direct(self.settings, 3)
+        out = execute_tool(self.ctx, "search_logs", {"level": "WARNING"})
+        self.assertIn("No matching", out)
+        self.assertIn("ERROR=3", out)  # the model learns errors exist at another level
+        self.assertIn("ERROR=3", execute_tool(self.ctx, "search_logs", {"query": "KeyError"}))
+
     def test_tool_output_is_redacted(self):
         with open(self.settings.log_file, "a") as f:
             f.write(json.dumps({"ts": "2999-01-01T00:00:00+00:00", "level": "ERROR", "msg": "login",

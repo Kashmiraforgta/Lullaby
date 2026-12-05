@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -33,6 +34,9 @@ def search_logs(ctx: ToolContext, query: str = "", level: str | None = None,
                 minutes: Any = 30, limit: Any = 20) -> str:
     minutes, limit = _int(minutes, 30, 1, 1440), _int(limit, 20, 1, 50)
     entries = read_log_entries(ctx.settings.log_file, since=time.time() - minutes * 60)
+    counts = Counter(str(e.get("level", "")).upper() for e in entries)
+    summary = ("Entries in this window by level (unfiltered): "
+               + (", ".join(f"{k}={v}" for k, v in sorted(counts.items())) or "none"))
     q = (query or "").lower().strip()
     lvl = level.upper() if isinstance(level, str) and level else None
     groups: dict[tuple, dict] = {}
@@ -49,7 +53,7 @@ def search_logs(ctx: ToolContext, query: str = "", level: str | None = None,
         else:
             g.update(count=g["count"] + 1, last=e["ts"], entry=e)
     if not groups:
-        return f"No matching log entries in the last {minutes} minutes."
+        return f"No matching log entries in the last {minutes} minutes.\n{summary}"
     lines = []
     for g in sorted(groups.values(), key=lambda g: g["entry"]["_epoch"], reverse=True)[:limit]:
         e = g["entry"]
@@ -62,6 +66,8 @@ def search_logs(ctx: ToolContext, query: str = "", level: str | None = None,
         if e.get("traceback"):
             line += "\n    traceback (tail): " + str(e["traceback"])[-500:].replace("\n", "\n    ")
         lines.append(line)
+    if lvl or q:
+        lines.append(summary)  # shows what the filter hid, so a WARNING cannot be missed by searching only ERROR
     return "\n".join(lines)
 
 

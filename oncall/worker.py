@@ -6,7 +6,7 @@ import time
 
 from oncall.agent import investigate
 from oncall.config import Settings, get_settings
-from oncall.notify import notify
+from oncall.notify import notify, notify_diagnosis
 from oncall.store import FAILED, Store
 from oncall.tools import ToolContext
 
@@ -32,9 +32,7 @@ def run_once(store: Store, settings: Settings, llm) -> int | None:
         notify(settings, f"Incident #{iid} ({incident['alertname']}): {diag['summary'] or diag['root_cause']} "
                          f"No safe automatic action; a human should take over.")
     else:
-        notify(settings, f"Incident #{iid} ({incident['alertname']}): {diag['summary'] or diag['root_cause']} "
-                         f"Proposed: {action['name']} (confidence {diag['confidence']:.0%}). "
-                         f"Approve: POST /incidents/{iid}/approve")
+        notify_diagnosis(settings, iid, diag)
     return iid
 
 

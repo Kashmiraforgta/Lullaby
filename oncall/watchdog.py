@@ -22,12 +22,14 @@ def check(stats: dict, *, min_requests: int = 5, max_error_rate: float = 0.2, ma
     if stats["error_rate"] > max_error_rate:
         alerts.append({
             "service": "checkout", "alertname": "HighErrorRate", "severity": "critical",
-            "summary": f"{stats['errors']}/{stats['requests']} requests failed ({stats['error_rate']:.0%})",
+            "summary": (f"{stats['errors']}/{stats['requests']} requests failed "
+                        f"({stats['error_rate']:.0%}), p95={stats['p95_latency_ms']:.0f}ms"),
         })
     if stats["p95_latency_ms"] > max_p95_ms:
         alerts.append({
             "service": "checkout", "alertname": "HighLatency", "severity": "warning",
-            "summary": f"p95 latency {stats['p95_latency_ms']:.0f}ms over {stats['requests']} requests",
+            "summary": (f"p95 latency {stats['p95_latency_ms']:.0f}ms (threshold {max_p95_ms:.0f}ms) "
+                        f"over {stats['requests']} requests, error_rate={stats['error_rate']:.0%}"),
         })
     return alerts
 

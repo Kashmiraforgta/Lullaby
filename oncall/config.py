@@ -11,8 +11,6 @@ _ENV_LOADED = False
 
 def _load_dotenv() -> None:
     global _ENV_LOADED
-    if _ENV_LOADED:
-        return
     _ENV_LOADED = True
     env_file = ROOT / ".env"
     if not env_file.exists():
@@ -24,7 +22,7 @@ def _load_dotenv() -> None:
         key, _, value = line.partition("=")
         value = value.strip().strip('"').strip("'")
         if value:  # empty values in .env.example must not shadow real env vars
-            os.environ.setdefault(key.strip(), value)
+            os.environ[key.strip()] = value  # always overwrite so .env changes take effect
 
 
 @dataclass(frozen=True)

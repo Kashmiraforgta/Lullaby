@@ -13,24 +13,25 @@ alert fired
   → RESOLVED or FAILED (escalate to human)
 ```
 
-## Eval results (qwen2.5:7b, local GPU, 15 runs)
+## Eval results (qwen2.5:7b via Ollama, local GPU, 15 runs)
 
 | Scenario | Correct action | Cause identified | Auto-resolved |
 |----------|---------------|-----------------|---------------|
 | bad_deploy | 3/3 | 3/3 | 3/3 |
 | missing_env | 3/3 | 3/3 | 3/3 |
 | db_pool_exhausted | 3/3 | 3/3 | 3/3 |
-| downstream_timeout | 3/3 | 3/3 | 3/3 |
-| slow_query | 3/3 | 3/3 | 0/3 (escalated correctly — needs a code fix) |
-| **Overall** | **15/15 (100%)** | **15/15 (100%)** | **12/15 (80%)** |
+| downstream_timeout | 3/3 | 3/3 | 2/3 (1 escalated to a human, which is acceptable) |
+| slow_query | 3/3 | 3/3 | 0/3 (escalated correctly: needs a code or index change) |
+| **Overall** | **15/15 (100%)** | **15/15 (100%)** | **11/15** (the other 4 were escalated; none acted wrongly) |
 
-**Median time to diagnosis: 36 seconds. Median time to verified recovery: 39 seconds.**
-Assumed manual response baseline: 25 minutes. That is roughly **24 minutes saved per incident**.
+**Median time to diagnosis: 29 seconds. Median time from alert to verified recovery: ~35 seconds.**
+Against an *assumed* 25-minute manual response (an assumption, not a measurement), that is roughly
+24 minutes saved per auto-resolved incident.
 
-The model is a swappable config value (`LLM_MODEL` in `.env`). The system runs on any
-LiteLLM-compatible provider — Ollama locally, Groq, OpenRouter, or any OpenAI-compatible
-endpoint. For this demo we use qwen2.5:7b on a local GPU: no cloud dependency, no rate
-limits, works offline at the venue.
+> **Caveats:** the prompt and safety guards were tuned on these same five faults; 3 runs per fault
+> on one small local model shows a trend, not a guarantee; the faults are synthetic and run against
+> a demo service; cause correctness is a keyword check.
+> Full results: `evals/results/`
 
 ---
 

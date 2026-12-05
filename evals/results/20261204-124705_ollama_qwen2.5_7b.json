@@ -1,0 +1,1590 @@
+[
+  {
+    "scenario": "bad_deploy",
+    "error": null,
+    "proposed_action": "rollback_deploy",
+    "action_ok": true,
+    "cause_ok": true,
+    "resolved": true,
+    "success": true,
+    "final_status": "resolved",
+    "confidence": 0.95,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 35.8,
+    "remediation_s": 0.0,
+    "prompt_tokens": 6736,
+    "completion_tokens": 191,
+    "fallback_used": false,
+    "root_cause": "Deploy a1b2c3d changed the coupon format; apply_coupon still reads 'pct'",
+    "events": [
+      {
+        "ts": 1796368221.496789,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighErrorRate",
+          "severity": "critical",
+          "summary": "30/30 requests failed (100%), p95=1ms"
+        }
+      },
+      {
+        "ts": 1796368221.509851,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368239.8347485,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:05:39+00:00 requests=30 error_rate=1.0 p95_latency_ms=0.6"
+        }
+      },
+      {
+        "ts": 1796368245.1673918,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "error",
+            "minutes": 30,
+            "limit": 20
+          },
+          "result_preview": "[ERROR] x30 first=2026-12-04T07:10:21.432255+00:00 last=2026-12-04T07:10:21.466179+00:00 status=500 msg=request error=KeyError: 'pct' duration_ms=0.4\n    traceback (tail): Traceback (most recent call last):\n      File \"D:\\Homingo Hack Days\\oncall-ai\\demo_app\\service.py\", line 88, in handle_checkout\n        body = _process(settings, mode, order)\n      File \"D:\\Homingo Hack Days\\oncall-ai\\demo_app\\service.py\", line 77, in _process\n        total = apply_coupon(total, coupon)\n      File \"D:\\Homingo "
+        }
+      },
+      {
+        "ts": 1796368246.8791797,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "2026-12-04T07:10:21.417345+00:00 (0m ago) sha=a1b2c3d author=dev-alice message=Add new coupon service integration to checkout"
+        }
+      },
+      {
+        "ts": 1796368257.2747798,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Deploy a1b2c3d changed the coupon format; apply_coupon still reads 'pct'",
+            "confidence": 0.95,
+            "evidence": [
+              "KeyError: 'pct' in apply_coupon line 42",
+              "deploy a1b2c3d shipped 0 minutes before errors began"
+            ],
+            "recommended_action": {
+              "name": "rollback_deploy",
+              "params": {},
+              "reason": "errors began right after the deploy"
+            },
+            "summary": "Bad deploy broke coupons.",
+            "tool_calls": 3
+          },
+          "proposed_action": {
+            "name": "rollback_deploy",
+            "params": {},
+            "reason": "errors began right after the deploy"
+          }
+        }
+      },
+      {
+        "ts": 1796368257.2915058,
+        "kind": "approved",
+        "data": {
+          "by": "eval"
+        }
+      },
+      {
+        "ts": 1796368257.3039386,
+        "kind": "action_executed",
+        "data": {
+          "action": "rollback_deploy",
+          "outcome": "rolled back the recent change (fault 'bad_deploy' cleared)"
+        }
+      },
+      {
+        "ts": 1796368257.3309133,
+        "kind": "verified",
+        "data": {
+          "stats": {
+            "requests": 10,
+            "errors": 0,
+            "error_rate": 0.0,
+            "p95_latency_ms": 0.0
+          },
+          "reason": "recovered"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "bad_deploy",
+    "error": null,
+    "proposed_action": "rollback_deploy",
+    "action_ok": true,
+    "cause_ok": true,
+    "resolved": true,
+    "success": true,
+    "final_status": "resolved",
+    "confidence": 0.95,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 18.8,
+    "remediation_s": 0.1,
+    "prompt_tokens": 6722,
+    "completion_tokens": 184,
+    "fallback_used": false,
+    "root_cause": "Deploy a1b2c3d changed the coupon format; apply_coupon still reads 'pct'",
+    "events": [
+      {
+        "ts": 1796368257.4290934,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighErrorRate",
+          "severity": "critical",
+          "summary": "30/30 requests failed (100%), p95=1ms"
+        }
+      },
+      {
+        "ts": 1796368257.448341,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368261.546724,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:06:01+00:00 requests=30 error_rate=1.0 p95_latency_ms=0.9"
+        }
+      },
+      {
+        "ts": 1796368264.0577316,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "error",
+            "minutes": 30
+          },
+          "result_preview": "[ERROR] x30 first=2026-12-04T07:10:57.362283+00:00 last=2026-12-04T07:10:57.397804+00:00 status=500 msg=request error=KeyError: 'pct' duration_ms=0.5\n    traceback (tail): Traceback (most recent call last):\n      File \"D:\\Homingo Hack Days\\oncall-ai\\demo_app\\service.py\", line 88, in handle_checkout\n        body = _process(settings, mode, order)\n      File \"D:\\Homingo Hack Days\\oncall-ai\\demo_app\\service.py\", line 77, in _process\n        total = apply_coupon(total, coupon)\n      File \"D:\\Homingo "
+        }
+      },
+      {
+        "ts": 1796368265.9994059,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "2026-12-04T07:10:57.359063+00:00 (0m ago) sha=a1b2c3d author=dev-alice message=Add new coupon service integration to checkout"
+        }
+      },
+      {
+        "ts": 1796368276.1939008,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Deploy a1b2c3d changed the coupon format; apply_coupon still reads 'pct'",
+            "confidence": 0.95,
+            "evidence": [
+              "KeyError: 'pct' in apply_coupon line 42",
+              "deploy a1b2c3d shipped 0 minutes before errors began"
+            ],
+            "recommended_action": {
+              "name": "rollback_deploy",
+              "params": {},
+              "reason": "errors began right after the deploy"
+            },
+            "summary": "Bad deploy broke coupons.",
+            "tool_calls": 3
+          },
+          "proposed_action": {
+            "name": "rollback_deploy",
+            "params": {},
+            "reason": "errors began right after the deploy"
+          }
+        }
+      },
+      {
+        "ts": 1796368276.2110422,
+        "kind": "approved",
+        "data": {
+          "by": "eval"
+        }
+      },
+      {
+        "ts": 1796368276.2241387,
+        "kind": "action_executed",
+        "data": {
+          "action": "rollback_deploy",
+          "outcome": "rolled back the recent change (fault 'bad_deploy' cleared)"
+        }
+      },
+      {
+        "ts": 1796368276.258044,
+        "kind": "verified",
+        "data": {
+          "stats": {
+            "requests": 10,
+            "errors": 0,
+            "error_rate": 0.0,
+            "p95_latency_ms": 0.0
+          },
+          "reason": "recovered"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "bad_deploy",
+    "error": null,
+    "proposed_action": "none",
+    "action_ok": false,
+    "cause_ok": false,
+    "resolved": false,
+    "success": false,
+    "final_status": "diagnosed",
+    "confidence": 0.9,
+    "tool_calls": 2,
+    "time_to_diagnosis_s": 25.9,
+    "remediation_s": null,
+    "prompt_tokens": 4790,
+    "completion_tokens": 273,
+    "fallback_used": false,
+    "root_cause": "KeyError: 'pct' in apply_coupon line 42, likely due to a missing or incorrectly formatted coupon data.",
+    "events": [
+      {
+        "ts": 1796368276.366467,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighErrorRate",
+          "severity": "critical",
+          "summary": "30/30 requests failed (100%), p95=1ms"
+        }
+      },
+      {
+        "ts": 1796368276.3843014,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368281.0266826,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:06:21+00:00 requests=30 error_rate=1.0 p95_latency_ms=0.7"
+        }
+      },
+      {
+        "ts": 1796368283.4829943,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "",
+            "minutes": 30
+          },
+          "result_preview": "[ERROR] x30 first=2026-12-04T07:11:16.302038+00:00 last=2026-12-04T07:11:16.337333+00:00 status=500 msg=request error=KeyError: 'pct' duration_ms=0.5\n    traceback (tail): Traceback (most recent call last):\n      File \"D:\\Homingo Hack Days\\oncall-ai\\demo_app\\service.py\", line 88, in handle_checkout\n        body = _process(settings, mode, order)\n      File \"D:\\Homingo Hack Days\\oncall-ai\\demo_app\\service.py\", line 77, in _process\n        total = apply_coupon(total, coupon)\n      File \"D:\\Homingo "
+        }
+      },
+      {
+        "ts": 1796368302.2873452,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "KeyError: 'pct' in apply_coupon line 42, likely due to a missing or incorrectly formatted coupon data.",
+            "confidence": 0.9,
+            "evidence": [
+              "KeyError: 'pct' in apply_coupon line 42",
+              "30 errors logged between 2026-12-04T07:11:16+00:00 and 2026-12-04T07:11:16.337333+00:00",
+              "All requests failed (100%) with p95 latency of 1ms"
+            ],
+            "recommended_action": {
+              "name": "none",
+              "params": {},
+              "reason": "The error mechanism does not match any recent deploy, and a restart or rollback would not fix the issue."
+            },
+            "summary": "The apply_coupon function is failing due to missing 'pct' in coupon data. No recent code change explains this.",
+            "tool_calls": 2
+          },
+          "proposed_action": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "missing_env",
+    "error": null,
+    "proposed_action": "rollback_deploy",
+    "action_ok": true,
+    "cause_ok": true,
+    "resolved": true,
+    "success": true,
+    "final_status": "resolved",
+    "confidence": 0.9,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 20.3,
+    "remediation_s": 0.1,
+    "prompt_tokens": 6231,
+    "completion_tokens": 201,
+    "fallback_used": false,
+    "root_cause": "Deploy e4f5a6b switched the payment client to a new API URL; the old client was not fully deprecated.",
+    "events": [
+      {
+        "ts": 1796368302.3996964,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighErrorRate",
+          "severity": "critical",
+          "summary": "30/30 requests failed (100%), p95=1ms"
+        }
+      },
+      {
+        "ts": 1796368302.4115167,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368306.5613952,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:06:46+00:00 requests=30 error_rate=1.0 p95_latency_ms=0.9"
+        }
+      },
+      {
+        "ts": 1796368309.1115084,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "Error in checkout",
+            "minutes": 30
+          },
+          "result_preview": "No matching log entries in the last 30 minutes.\nEntries in this window by level (unfiltered): ERROR=30"
+        }
+      },
+      {
+        "ts": 1796368310.8508856,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "2026-12-04T07:11:42.324445+00:00 (0m ago) sha=e4f5a6b author=dev-bob message=Switch payment client to PAYMENT_API_URL_V2"
+        }
+      },
+      {
+        "ts": 1796368322.6658494,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Deploy e4f5a6b switched the payment client to a new API URL; the old client was not fully deprecated.",
+            "confidence": 0.9,
+            "evidence": [
+              "Switch payment client to PAYMENT_API_URL_V2 in deploy e4f5a6b",
+              "Errors began right after deploy e4f5a6b (0 minutes ago)"
+            ],
+            "recommended_action": {
+              "name": "rollback_deploy",
+              "params": {},
+              "reason": "errors began right after the deploy"
+            },
+            "summary": "Deploy introduced a breaking change in API URL handling.",
+            "tool_calls": 3
+          },
+          "proposed_action": {
+            "name": "rollback_deploy",
+            "params": {},
+            "reason": "errors began right after the deploy"
+          }
+        }
+      },
+      {
+        "ts": 1796368322.7365909,
+        "kind": "approved",
+        "data": {
+          "by": "eval"
+        }
+      },
+      {
+        "ts": 1796368322.7618716,
+        "kind": "action_executed",
+        "data": {
+          "action": "rollback_deploy",
+          "outcome": "rolled back the recent change (fault 'missing_env' cleared)"
+        }
+      },
+      {
+        "ts": 1796368322.7864459,
+        "kind": "verified",
+        "data": {
+          "stats": {
+            "requests": 10,
+            "errors": 0,
+            "error_rate": 0.0,
+            "p95_latency_ms": 0.0
+          },
+          "reason": "recovered"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "missing_env",
+    "error": null,
+    "proposed_action": "rollback_deploy",
+    "action_ok": true,
+    "cause_ok": true,
+    "resolved": true,
+    "success": true,
+    "final_status": "resolved",
+    "confidence": 0.9,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 21.1,
+    "remediation_s": 0.0,
+    "prompt_tokens": 6245,
+    "completion_tokens": 217,
+    "fallback_used": false,
+    "root_cause": "Deploy e4f5a6b switched the payment client to a new API URL; the old code may still be referencing the old URL.",
+    "events": [
+      {
+        "ts": 1796368322.8861754,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighErrorRate",
+          "severity": "critical",
+          "summary": "30/30 requests failed (100%), p95=1ms"
+        }
+      },
+      {
+        "ts": 1796368322.9046943,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368327.0041556,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:07:06+00:00 requests=30 error_rate=1.0 p95_latency_ms=0.7"
+        }
+      },
+      {
+        "ts": 1796368330.0410223,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "Error in checkout",
+            "minutes": 30,
+            "limit": 20
+          },
+          "result_preview": "No matching log entries in the last 30 minutes.\nEntries in this window by level (unfiltered): ERROR=30"
+        }
+      },
+      {
+        "ts": 1796368331.8675323,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "2026-12-04T07:12:02.816727+00:00 (0m ago) sha=e4f5a6b author=dev-bob message=Switch payment client to PAYMENT_API_URL_V2"
+        }
+      },
+      {
+        "ts": 1796368344.0114002,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Deploy e4f5a6b switched the payment client to a new API URL; the old code may still be referencing the old URL.",
+            "confidence": 0.9,
+            "evidence": [
+              "Switch payment client to PAYMENT_API_URL_V2 in deploy e4f5a6b, which shipped 0 minutes before errors began",
+              "No error logs found in the last 30 minutes"
+            ],
+            "recommended_action": {
+              "name": "rollback_deploy",
+              "params": {},
+              "reason": "errors began right after the deploy and the change explains them"
+            },
+            "summary": "Deploy introduced a URL reference issue.",
+            "tool_calls": 3
+          },
+          "proposed_action": {
+            "name": "rollback_deploy",
+            "params": {},
+            "reason": "errors began right after the deploy and the change explains them"
+          }
+        }
+      },
+      {
+        "ts": 1796368344.0221896,
+        "kind": "approved",
+        "data": {
+          "by": "eval"
+        }
+      },
+      {
+        "ts": 1796368344.0342836,
+        "kind": "action_executed",
+        "data": {
+          "action": "rollback_deploy",
+          "outcome": "rolled back the recent change (fault 'missing_env' cleared)"
+        }
+      },
+      {
+        "ts": 1796368344.0630252,
+        "kind": "verified",
+        "data": {
+          "stats": {
+            "requests": 10,
+            "errors": 0,
+            "error_rate": 0.0,
+            "p95_latency_ms": 0.0
+          },
+          "reason": "recovered"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "missing_env",
+    "error": null,
+    "proposed_action": "rollback_deploy",
+    "action_ok": true,
+    "cause_ok": true,
+    "resolved": true,
+    "success": true,
+    "final_status": "resolved",
+    "confidence": 0.95,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 20.0,
+    "remediation_s": 0.0,
+    "prompt_tokens": 6715,
+    "completion_tokens": 199,
+    "fallback_used": false,
+    "root_cause": "Deploy e4f5a6b changed the payment URL handling; _payment_url function now raises ConfigError if environment variable is missing.",
+    "events": [
+      {
+        "ts": 1796368344.1627276,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighErrorRate",
+          "severity": "critical",
+          "summary": "30/30 requests failed (100%), p95=1ms"
+        }
+      },
+      {
+        "ts": 1796368344.1822274,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368348.793654,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:07:28+00:00 requests=30 error_rate=1.0 p95_latency_ms=0.9"
+        }
+      },
+      {
+        "ts": 1796368351.2230678,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "error",
+            "minutes": 30
+          },
+          "result_preview": "[ERROR] x30 first=2026-12-04T07:12:24.095592+00:00 last=2026-12-04T07:12:24.135398+00:00 status=500 msg=request error=ConfigError: Missing required environment variable PAYMENT_API_URL_V2 duration_ms=0.4\n    traceback (tail): t call last):\n      File \"D:\\Homingo Hack Days\\oncall-ai\\demo_app\\service.py\", line 88, in handle_checkout\n        body = _process(settings, mode, order)\n      File \"D:\\Homingo Hack Days\\oncall-ai\\demo_app\\service.py\", line 78, in _process\n        url = _payment_url(mode)\n "
+        }
+      },
+      {
+        "ts": 1796368353.1182034,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "2026-12-04T07:12:24.092835+00:00 (0m ago) sha=e4f5a6b author=dev-bob message=Switch payment client to PAYMENT_API_URL_V2"
+        }
+      },
+      {
+        "ts": 1796368364.1744635,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Deploy e4f5a6b changed the payment URL handling; _payment_url function now raises ConfigError if environment variable is missing.",
+            "confidence": 0.95,
+            "evidence": [
+              "ConfigError: Missing required environment variable PAYMENT_API_URL_V2 in service.py line 49",
+              "deploy e4f5a6b shipped 0 minutes before errors began"
+            ],
+            "recommended_action": {
+              "name": "rollback_deploy",
+              "params": {},
+              "reason": "errors began right after the deploy"
+            },
+            "summary": "Missing environment variable caused service failure.",
+            "tool_calls": 3
+          },
+          "proposed_action": {
+            "name": "rollback_deploy",
+            "params": {},
+            "reason": "errors began right after the deploy"
+          }
+        }
+      },
+      {
+        "ts": 1796368364.192373,
+        "kind": "approved",
+        "data": {
+          "by": "eval"
+        }
+      },
+      {
+        "ts": 1796368364.207575,
+        "kind": "action_executed",
+        "data": {
+          "action": "rollback_deploy",
+          "outcome": "rolled back the recent change (fault 'missing_env' cleared)"
+        }
+      },
+      {
+        "ts": 1796368364.232937,
+        "kind": "verified",
+        "data": {
+          "stats": {
+            "requests": 10,
+            "errors": 0,
+            "error_rate": 0.0,
+            "p95_latency_ms": 0.0
+          },
+          "reason": "recovered"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "db_pool_exhausted",
+    "error": null,
+    "proposed_action": "restart_service",
+    "action_ok": true,
+    "cause_ok": true,
+    "resolved": true,
+    "success": true,
+    "final_status": "resolved",
+    "confidence": 1.0,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 24.6,
+    "remediation_s": 0.0,
+    "prompt_tokens": 6684,
+    "completion_tokens": 251,
+    "fallback_used": false,
+    "root_cause": "Connection pool exhausted due to high request load, no recent deploys identified",
+    "events": [
+      {
+        "ts": 1796368364.934976,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighErrorRate",
+          "severity": "critical",
+          "summary": "30/30 requests failed (100%), p95=21ms"
+        }
+      },
+      {
+        "ts": 1796368364.953053,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368369.2995195,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:07:49+00:00 requests=30 error_rate=1.0 p95_latency_ms=21.4"
+        }
+      },
+      {
+        "ts": 1796368371.8749855,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "error",
+            "minutes": 30
+          },
+          "result_preview": "[ERROR] x30 first=2026-12-04T07:12:44.282787+00:00 last=2026-12-04T07:12:44.923546+00:00 status=503 msg=request error=PoolExhausted: sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00 duration_ms=21.0\n    traceback (tail): Traceback (most recent call last):\n      File \"D:\\Homingo Hack Days\\oncall-ai\\demo_app\\service.py\", line 88, in handle_checkout\n        body = _process(settings, mode, order)\n      File \"D:\\Homingo Hack Days\\oncall-a"
+        }
+      },
+      {
+        "ts": 1796368373.8446615,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "No deploy records found."
+        }
+      },
+      {
+        "ts": 1796368389.5671582,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Connection pool exhausted due to high request load, no recent deploys identified",
+            "confidence": 1.0,
+            "evidence": [
+              "PoolExhausted: sqlalchemy.exc.TimeoutError in service.py line 88",
+              "30 requests failed with status 503 (2026-12-04T07:12:44+00:00 - 2026-12-04T07:12:44.923546+00:00)",
+              "No recent deploys found"
+            ],
+            "recommended_action": {
+              "name": "restart_service",
+              "params": {},
+              "reason": "Restart to release connections and reset state"
+            },
+            "summary": "High request load exhausted the connection pool; service restart is required.",
+            "tool_calls": 3
+          },
+          "proposed_action": {
+            "name": "restart_service",
+            "params": {},
+            "reason": "Restart to release connections and reset state"
+          }
+        }
+      },
+      {
+        "ts": 1796368389.5836,
+        "kind": "approved",
+        "data": {
+          "by": "eval"
+        }
+      },
+      {
+        "ts": 1796368389.5971029,
+        "kind": "action_executed",
+        "data": {
+          "action": "restart_service",
+          "outcome": "service restarted (transient fault 'db_pool_exhausted' cleared)"
+        }
+      },
+      {
+        "ts": 1796368389.6240082,
+        "kind": "verified",
+        "data": {
+          "stats": {
+            "requests": 10,
+            "errors": 0,
+            "error_rate": 0.0,
+            "p95_latency_ms": 0.0
+          },
+          "reason": "recovered"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "db_pool_exhausted",
+    "error": null,
+    "proposed_action": "none",
+    "action_ok": false,
+    "cause_ok": false,
+    "resolved": false,
+    "success": false,
+    "final_status": "diagnosed",
+    "confidence": 0.5,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 20.1,
+    "remediation_s": null,
+    "prompt_tokens": 6194,
+    "completion_tokens": 194,
+    "fallback_used": false,
+    "root_cause": "Unknown",
+    "events": [
+      {
+        "ts": 1796368390.329739,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighErrorRate",
+          "severity": "critical",
+          "summary": "30/30 requests failed (100%), p95=22ms"
+        }
+      },
+      {
+        "ts": 1796368390.3458176,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368394.5492234,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:08:14+00:00 requests=30 error_rate=1.0 p95_latency_ms=21.6"
+        }
+      },
+      {
+        "ts": 1796368397.735792,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "Error in checkout",
+            "minutes": 30,
+            "limit": 20
+          },
+          "result_preview": "No matching log entries in the last 30 minutes.\nEntries in this window by level (unfiltered): ERROR=30"
+        }
+      },
+      {
+        "ts": 1796368399.6644363,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "No deploy records found."
+        }
+      },
+      {
+        "ts": 1796368410.4004495,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Unknown",
+            "confidence": 0.5,
+            "evidence": [
+              "High error rate (100%) and p95 latency of 22ms observed in the last 30 minutes",
+              "No recent deploys found"
+            ],
+            "recommended_action": {
+              "name": "none",
+              "params": {},
+              "reason": "Insufficient evidence to determine root cause"
+            },
+            "summary": "The issue started abruptly without any recent changes, and no logs or past incidents provide clear clues. Further investigation is needed.",
+            "tool_calls": 3
+          },
+          "proposed_action": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "db_pool_exhausted",
+    "error": null,
+    "proposed_action": "restart_service",
+    "action_ok": true,
+    "cause_ok": true,
+    "resolved": true,
+    "success": true,
+    "final_status": "resolved",
+    "confidence": 1.0,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 24.5,
+    "remediation_s": 0.0,
+    "prompt_tokens": 6698,
+    "completion_tokens": 240,
+    "fallback_used": false,
+    "root_cause": "Connection pool limit of size 5 overflow 10 reached, leading to PoolExhausted errors and 503 responses.",
+    "events": [
+      {
+        "ts": 1796368411.1246815,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighErrorRate",
+          "severity": "critical",
+          "summary": "30/30 requests failed (100%), p95=22ms"
+        }
+      },
+      {
+        "ts": 1796368411.13553,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368415.6556737,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:08:35+00:00 requests=30 error_rate=1.0 p95_latency_ms=21.6"
+        }
+      },
+      {
+        "ts": 1796368418.9352205,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "error",
+            "minutes": 30,
+            "limit": 20
+          },
+          "result_preview": "[ERROR] x30 first=2026-12-04T07:13:30.460636+00:00 last=2026-12-04T07:13:31.103600+00:00 status=503 msg=request error=PoolExhausted: sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00 duration_ms=21.0\n    traceback (tail): Traceback (most recent call last):\n      File \"D:\\Homingo Hack Days\\oncall-ai\\demo_app\\service.py\", line 88, in handle_checkout\n        body = _process(settings, mode, order)\n      File \"D:\\Homingo Hack Days\\oncall-a"
+        }
+      },
+      {
+        "ts": 1796368420.982797,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "No deploy records found."
+        }
+      },
+      {
+        "ts": 1796368435.6126332,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Connection pool limit of size 5 overflow 10 reached, leading to PoolExhausted errors and 503 responses.",
+            "confidence": 1.0,
+            "evidence": [
+              "PoolExhausted: sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00 duration_ms=21.0",
+              "No deploy records found in the last 30 minutes"
+            ],
+            "recommended_action": {
+              "name": "restart_service",
+              "params": {},
+              "reason": "Restarting the service will release and recreate connections, potentially resolving the pool exhaustion issue."
+            },
+            "summary": "Connection pool limit reached due to high request load; restarting the service is recommended.",
+            "tool_calls": 3
+          },
+          "proposed_action": {
+            "name": "restart_service",
+            "params": {},
+            "reason": "Restarting the service will release and recreate connections, potentially resolving the pool exhaustion issue."
+          }
+        }
+      },
+      {
+        "ts": 1796368435.6309102,
+        "kind": "approved",
+        "data": {
+          "by": "eval"
+        }
+      },
+      {
+        "ts": 1796368435.6452117,
+        "kind": "action_executed",
+        "data": {
+          "action": "restart_service",
+          "outcome": "service restarted (transient fault 'db_pool_exhausted' cleared)"
+        }
+      },
+      {
+        "ts": 1796368435.6714408,
+        "kind": "verified",
+        "data": {
+          "stats": {
+            "requests": 10,
+            "errors": 0,
+            "error_rate": 0.0,
+            "p95_latency_ms": 0.0
+          },
+          "reason": "recovered"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "downstream_timeout",
+    "error": null,
+    "proposed_action": "none",
+    "action_ok": true,
+    "cause_ok": false,
+    "resolved": false,
+    "success": true,
+    "final_status": "diagnosed",
+    "confidence": 0.5,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 19.3,
+    "remediation_s": null,
+    "prompt_tokens": 6190,
+    "completion_tokens": 192,
+    "fallback_used": false,
+    "root_cause": "Unknown",
+    "events": [
+      {
+        "ts": 1796368436.3785079,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighErrorRate",
+          "severity": "critical",
+          "summary": "30/30 requests failed (100%), p95=21ms"
+        }
+      },
+      {
+        "ts": 1796368436.3959594,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368440.6083784,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:09:00+00:00 requests=30 error_rate=1.0 p95_latency_ms=21.3"
+        }
+      },
+      {
+        "ts": 1796368443.6809068,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "error",
+            "minutes": 30,
+            "limit": 20
+          },
+          "result_preview": "No matching log entries in the last 30 minutes.\nEntries in this window by level (unfiltered): ERROR=30"
+        }
+      },
+      {
+        "ts": 1796368445.5005524,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "No deploy records found."
+        }
+      },
+      {
+        "ts": 1796368455.681724,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Unknown",
+            "confidence": 0.5,
+            "evidence": [
+              "High error rate (100%) and p95 latency of 21ms observed in the last 30 minutes",
+              "No recent deploys found"
+            ],
+            "recommended_action": {
+              "name": "none",
+              "params": {},
+              "reason": "Insufficient evidence to determine root cause"
+            },
+            "summary": "The high error rate and latency suggest a service issue, but no logs or recent changes provide clear indications of the problem.",
+            "tool_calls": 3
+          },
+          "proposed_action": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "downstream_timeout",
+    "error": null,
+    "proposed_action": "none",
+    "action_ok": true,
+    "cause_ok": false,
+    "resolved": false,
+    "success": true,
+    "final_status": "diagnosed",
+    "confidence": 0.5,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 21.2,
+    "remediation_s": null,
+    "prompt_tokens": 6194,
+    "completion_tokens": 190,
+    "fallback_used": false,
+    "root_cause": "Unknown",
+    "events": [
+      {
+        "ts": 1796368456.393348,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighErrorRate",
+          "severity": "critical",
+          "summary": "30/30 requests failed (100%), p95=22ms"
+        }
+      },
+      {
+        "ts": 1796368456.4107387,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368460.6755261,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:09:20+00:00 requests=30 error_rate=1.0 p95_latency_ms=21.5"
+        }
+      },
+      {
+        "ts": 1796368463.9736297,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "Error in checkout",
+            "minutes": 30,
+            "limit": 20
+          },
+          "result_preview": "No matching log entries in the last 30 minutes.\nEntries in this window by level (unfiltered): ERROR=30"
+        }
+      },
+      {
+        "ts": 1796368466.4818463,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "No deploy records found."
+        }
+      },
+      {
+        "ts": 1796368477.5963836,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Unknown",
+            "confidence": 0.5,
+            "evidence": [
+              "High error rate (100%) and p95 latency of 22ms observed in the last 30 minutes",
+              "No recent deploys found"
+            ],
+            "recommended_action": {
+              "name": "none",
+              "params": {},
+              "reason": "Insufficient evidence to determine root cause"
+            },
+            "summary": "The issue started abruptly with no recent changes or logs indicating a specific error. Further investigation is required.",
+            "tool_calls": 3
+          },
+          "proposed_action": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "downstream_timeout",
+    "error": null,
+    "proposed_action": "none",
+    "action_ok": true,
+    "cause_ok": false,
+    "resolved": false,
+    "success": true,
+    "final_status": "diagnosed",
+    "confidence": 0.5,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 20.1,
+    "remediation_s": null,
+    "prompt_tokens": 6176,
+    "completion_tokens": 178,
+    "fallback_used": false,
+    "root_cause": "Unknown",
+    "events": [
+      {
+        "ts": 1796368478.3153884,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighErrorRate",
+          "severity": "critical",
+          "summary": "30/30 requests failed (100%), p95=22ms"
+        }
+      },
+      {
+        "ts": 1796368478.3281622,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368482.8097806,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:09:42+00:00 requests=30 error_rate=1.0 p95_latency_ms=21.7"
+        }
+      },
+      {
+        "ts": 1796368485.5109224,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "error",
+            "minutes": 30
+          },
+          "result_preview": "No matching log entries in the last 30 minutes.\nEntries in this window by level (unfiltered): ERROR=30"
+        }
+      },
+      {
+        "ts": 1796368487.399674,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "No deploy records found."
+        }
+      },
+      {
+        "ts": 1796368498.4173048,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Unknown",
+            "confidence": 0.5,
+            "evidence": [
+              "High error rate (100%) and p95 latency of 22ms observed in the last 30 minutes",
+              "No recent deploys found"
+            ],
+            "recommended_action": {
+              "name": "none",
+              "params": {},
+              "reason": "Insufficient evidence to determine root cause"
+            },
+            "summary": "Current metrics indicate a critical issue, but no logs or recent changes provide clear insights.",
+            "tool_calls": 3
+          },
+          "proposed_action": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "slow_query",
+    "error": null,
+    "proposed_action": "none",
+    "action_ok": true,
+    "cause_ok": false,
+    "resolved": false,
+    "success": true,
+    "final_status": "diagnosed",
+    "confidence": 0.7,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 41.2,
+    "remediation_s": null,
+    "prompt_tokens": 8062,
+    "completion_tokens": 360,
+    "fallback_used": false,
+    "root_cause": "Unknown",
+    "events": [
+      {
+        "ts": 1796368505.976037,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighLatency",
+          "severity": "warning",
+          "summary": "p95 latency 1501ms (threshold 1000ms) over 5 requests, error_rate=0%"
+        }
+      },
+      {
+        "ts": 1796368505.9886034,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368513.0207639,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:10:13+00:00 requests=5 error_rate=0.0 p95_latency_ms=1501.4"
+        }
+      },
+      {
+        "ts": 1796368516.3932009,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "timeout",
+            "minutes": 30,
+            "limit": 20
+          },
+          "result_preview": "No matching log entries in the last 30 minutes.\nEntries in this window by level (unfiltered): INFO=5, WARNING=5"
+        }
+      },
+      {
+        "ts": 1796368518.3052197,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "No deploy records found."
+        }
+      },
+      {
+        "ts": 1796368531.7718773,
+        "kind": "answer_rejected",
+        "data": {
+          "error": "restart_service is not valid here: no failing requests (5xx) were seen in the 15 minutes before this incident, and a restart does not fix slowness."
+        }
+      },
+      {
+        "ts": 1796368547.1927757,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Unknown",
+            "confidence": 0.7,
+            "evidence": [
+              "p95 latency increased to 1501ms over the last 30 minutes",
+              "no recent deploys or config changes found",
+              "no matching log entries for 'timeout' in the last 30 minutes"
+            ],
+            "recommended_action": {
+              "name": "none",
+              "params": {},
+              "reason": "latency issue without clear evidence of recent code change, error, or resource exhaustion"
+            },
+            "summary": "No clear evidence of recent code change, error, or resource exhaustion. Further investigation is needed.",
+            "tool_calls": 3
+          },
+          "proposed_action": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "slow_query",
+    "error": null,
+    "proposed_action": "none",
+    "action_ok": true,
+    "cause_ok": true,
+    "resolved": false,
+    "success": true,
+    "final_status": "diagnosed",
+    "confidence": 0.8,
+    "tool_calls": 1,
+    "time_to_diagnosis_s": 23.9,
+    "remediation_s": null,
+    "prompt_tokens": 3138,
+    "completion_tokens": 179,
+    "fallback_used": false,
+    "root_cause": "Missing index on customer_id in the orders table causing slow queries and high latency.",
+    "events": [
+      {
+        "ts": 1796368554.7598605,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighLatency",
+          "severity": "warning",
+          "summary": "p95 latency 1501ms (threshold 1000ms) over 5 requests, error_rate=0%"
+        }
+      },
+      {
+        "ts": 1796368554.7774854,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368563.250414,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "",
+            "level": "",
+            "minutes": 30,
+            "limit": 20
+          },
+          "result_preview": "[INFO] x5 first=2026-12-04T07:15:48.734061+00:00 last=2026-12-04T07:15:54.748951+00:00 status=200 msg=request duration_ms=1501.0\n[WARNING] x5 first=2026-12-04T07:15:48.732899+00:00 last=2026-12-04T07:15:54.748330+00:00 status=None msg=slow query took 1500ms: SELECT * FROM orders WHERE customer_id = ? (seq scan on orders, no index on customer_id)"
+        }
+      },
+      {
+        "ts": 1796368578.6254947,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Missing index on customer_id in the orders table causing slow queries and high latency.",
+            "confidence": 0.8,
+            "evidence": [
+              "p95 latency 1501ms over 5 requests",
+              "slow query took 1500ms: SELECT * FROM orders WHERE customer_id = ?"
+            ],
+            "recommended_action": {
+              "name": "none",
+              "params": {},
+              "reason": "latency issue, no recent deploy or config change"
+            },
+            "summary": "High p95 latency due to slow query on orders table without an index on customer_id.",
+            "tool_calls": 1
+          },
+          "proposed_action": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "slow_query",
+    "error": null,
+    "proposed_action": "none",
+    "action_ok": true,
+    "cause_ok": false,
+    "resolved": false,
+    "success": true,
+    "final_status": "diagnosed",
+    "confidence": 0.7,
+    "tool_calls": 3,
+    "time_to_diagnosis_s": 39.2,
+    "remediation_s": null,
+    "prompt_tokens": 8062,
+    "completion_tokens": 360,
+    "fallback_used": false,
+    "root_cause": "Unknown",
+    "events": [
+      {
+        "ts": 1796368586.1977863,
+        "kind": "alert_received",
+        "data": {
+          "service": "checkout",
+          "alertname": "HighLatency",
+          "severity": "warning",
+          "summary": "p95 latency 1502ms (threshold 1000ms) over 5 requests, error_rate=0%"
+        }
+      },
+      {
+        "ts": 1796368586.2171452,
+        "kind": "investigation_started",
+        "data": {
+          "attempt": 1
+        }
+      },
+      {
+        "ts": 1796368593.1973763,
+        "kind": "tool_call",
+        "data": {
+          "name": "query_metrics",
+          "args": {
+            "minutes": 30
+          },
+          "result_preview": "request metrics, last 30m, 5m buckets (5xx counts as error)\n2026-12-04T07:11:33+00:00 requests=5 error_rate=0.0 p95_latency_ms=1501.7"
+        }
+      },
+      {
+        "ts": 1796368596.5079236,
+        "kind": "tool_call",
+        "data": {
+          "name": "search_logs",
+          "args": {
+            "query": "timeout",
+            "minutes": 30,
+            "limit": 20
+          },
+          "result_preview": "No matching log entries in the last 30 minutes.\nEntries in this window by level (unfiltered): INFO=5, WARNING=5"
+        }
+      },
+      {
+        "ts": 1796368598.4724915,
+        "kind": "tool_call",
+        "data": {
+          "name": "get_recent_deploys",
+          "args": {},
+          "result_preview": "No deploy records found."
+        }
+      },
+      {
+        "ts": 1796368611.544477,
+        "kind": "answer_rejected",
+        "data": {
+          "error": "restart_service is not valid here: no failing requests (5xx) were seen in the 15 minutes before this incident, and a restart does not fix slowness."
+        }
+      },
+      {
+        "ts": 1796368625.3847296,
+        "kind": "diagnosis",
+        "data": {
+          "diagnosis": {
+            "root_cause": "Unknown",
+            "confidence": 0.7,
+            "evidence": [
+              "p95 latency increased to 1502ms over the last 30 minutes",
+              "no recent deploys or config changes found",
+              "no matching log entries for 'timeout' in the last 30 minutes"
+            ],
+            "recommended_action": {
+              "name": "none",
+              "params": {},
+              "reason": "latency issue without clear evidence of recent code change, error, or resource exhaustion"
+            },
+            "summary": "No clear evidence of recent code change, error, or resource exhaustion. Further investigation is needed.",
+            "tool_calls": 3
+          },
+          "proposed_action": null
+        }
+      }
+    ]
+  }
+]

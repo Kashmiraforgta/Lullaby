@@ -32,8 +32,9 @@ SCENARIOS = {
         "traffic": 30,
     },
     "slow_query": {
-        # no safe automatic action exists: the right behaviour is to escalate
-        "expected_actions": {"none"},
+        # open_pr is now a valid action (auto-generate the missing index migration)
+        # "none" is also acceptable (escalate to human if GitHub not configured)
+        "expected_actions": {"open_pr", "none"},
         "must_mention": [["slow", "latency"], ["index", "seq scan", "sequential", "full table scan", "query"]],
         "traffic": 5,
     },

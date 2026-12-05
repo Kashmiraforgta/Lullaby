@@ -4,7 +4,8 @@ from __future__ import annotations
 import hmac
 from typing import Any
 
-from fastapi import BackgroundTasks, Body, FastAPI, Header, HTTPException
+from fastapi import BackgroundTasks, Body, FastAPI, Header, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 from oncall import actions
 from oncall.alerts import normalize
@@ -63,6 +64,44 @@ def create_app() -> FastAPI:
         if not actions.reject(store, incident_id, who):
             raise HTTPException(409, "incident is not awaiting approval")
         return {"incident_id": incident_id, "status": "rejected"}
+
+    # ── Slack interactive callback ────────────────────────────────────────────
+    @app.post("/slack/interact")
+    async def slack_interact(request: Request, background: BackgroundTasks) -> Any:
+        """Receive Slack button clicks (approve / reject)."""
+        try:
+            from oncall import slack as slack_mod
+        except ImportError:
+            raise HTTPException(500, "Slack integration not available")
+
+        body = await request.body()
+        ts = request.headers.get("X-Slack-Request-Timestamp", "0")
+        sig = request.headers.get("X-Slack-Signature", "")
+        if not slack_mod.verify_signature(body, ts, sig):
+            raise HTTPException(403, "invalid Slack signature")
+
+        try:
+            interaction = slack_mod.parse_interaction(body)
+        except Exception as exc:
+            raise HTTPException(400, f"could not parse payload: {exc}") from exc
+
+        iid = interaction["incident_id"]
+        who = interaction.get("user", "slack-user")
+        incident = store.get_incident(iid)
+        if incident is None:
+            return JSONResponse({"text": f"Incident #{iid} not found."})
+
+        if interaction["action"] == "approve":
+            if not actions.approve(store, iid, who):
+                return JSONResponse({"text": f"Incident #{iid} is already {incident['status']}."})
+            background.add_task(actions.execute_and_verify, store, settings, iid)
+            return JSONResponse({"text": f":white_check_mark: Approved by {who}. Running the fix…"})
+        elif interaction["action"] == "reject":
+            if not actions.reject(store, iid, who):
+                return JSONResponse({"text": f"Incident #{iid} is already {incident['status']}."})
+            return JSONResponse({"text": f":x: Rejected by {who}."})
+        else:
+            return JSONResponse({"text": f"Unknown action: {interaction['action']}"})
 
     return app
 
